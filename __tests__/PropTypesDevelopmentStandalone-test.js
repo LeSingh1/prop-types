@@ -1191,6 +1191,26 @@ describe('PropTypesDevelopmentStandalone', () => {
         {c: 1},
         'Invalid prop `testProp` supplied to `testComponent`.',
       );
+
+      // Non-primitive checkers report their expected type, so oneOfType lists
+      // every member type instead of dropping the shape/arrayOf/instanceOf
+      // options from the message (https://github.com/facebook/prop-types/issues/388).
+      typeCheckFail(
+        PropTypes.oneOfType([
+          PropTypes.shape({id: PropTypes.number.isRequired}),
+          PropTypes.string,
+        ]),
+        42,
+        'Invalid prop `testProp` supplied to `testComponent`, expected one of type [object, string].',
+      );
+      typeCheckFail(
+        PropTypes.oneOfType([
+          PropTypes.arrayOf(PropTypes.number),
+          PropTypes.instanceOf(Date),
+        ]),
+        'foo',
+        'Invalid prop `testProp` supplied to `testComponent`, expected one of type [array, instance of Date].',
+      );
     });
 
     it('should not warn if one of the types are valid', () => {
